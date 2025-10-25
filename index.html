@@ -3,43 +3,268 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Todo App dengan Supabase</title>
+    <title>Todo App Pro - Advanced Task Manager</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div class="container">
-        <h1>📝 Todo List</h1>
-        
-        <!-- Input untuk menambah todo baru -->
-        <div class="input-section">
-            <input 
-                type="text" 
-                id="todoInput" 
-                placeholder="Apa yang mau dikerjakan?"
-                class="todo-input"
-            >
-            <button id="addBtn" class="btn btn-add">Tambah</button>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="header-left">
+                    <h1 class="app-title">📋 Task Master</h1>
+                    <p class="app-subtitle">Kelola tugas dengan lebih efisien</p>
+                </div>
+                <div class="header-right">
+                    <button id="darkModeBtn" class="btn-icon" title="Toggle dark mode">
+                        🌙
+                    </button>
+                    <div class="stats">
+                        <div class="stat-item">
+                            <span class="stat-label">Total</span>
+                            <span class="stat-value" id="totalCount">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Selesai</span>
+                            <span class="stat-value" id="completedCount">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <!-- Sidebar Filters -->
+            <aside class="sidebar">
+                <div class="sidebar-section">
+                    <h3 class="sidebar-title">Filter</h3>
+                    <div class="filter-buttons">
+                        <button class="filter-btn active" data-filter="all">
+                            📌 Semua
+                        </button>
+                        <button class="filter-btn" data-filter="active">
+                            🔄 Aktif
+                        </button>
+                        <button class="filter-btn" data-filter="completed">
+                            ✅ Selesai
+                        </button>
+                    </div>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3 class="sidebar-title">Prioritas</h3>
+                    <div class="filter-buttons">
+                        <button class="priority-btn" data-priority="all">
+                            Semua Prioritas
+                        </button>
+                        <button class="priority-btn" data-priority="high">
+                            🔴 Tinggi
+                        </button>
+                        <button class="priority-btn" data-priority="medium">
+                            🟡 Sedang
+                        </button>
+                        <button class="priority-btn" data-priority="low">
+                            🟢 Rendah
+                        </button>
+                    </div>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3 class="sidebar-title">Kategori</h3>
+                    <div class="category-list" id="categoryList">
+                        <!-- Categories akan ditambahkan dynamically -->
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Main Content -->
+            <section class="content-area">
+                <!-- Input Section -->
+                <div class="input-card">
+                    <div class="input-wrapper">
+                        <input 
+                            type="text" 
+                            id="todoInput" 
+                            placeholder="Tulis tugas baru..."
+                            class="todo-input"
+                            autocomplete="off"
+                        >
+                        <button id="addBtn" class="btn btn-primary">
+                            ➕ Tambah
+                        </button>
+                    </div>
+
+                    <!-- Quick Options -->
+                    <div class="quick-options">
+                        <div class="option-group">
+                            <label for="prioritySelect">Prioritas:</label>
+                            <select id="prioritySelect" class="select-input">
+                                <option value="medium">🟡 Sedang</option>
+                                <option value="high">🔴 Tinggi</option>
+                                <option value="low">🟢 Rendah</option>
+                            </select>
+                        </div>
+
+                        <div class="option-group">
+                            <label for="categorySelect">Kategori:</label>
+                            <select id="categorySelect" class="select-input">
+                                <option value="work">💼 Kerja</option>
+                                <option value="personal">👤 Pribadi</option>
+                                <option value="shopping">🛒 Belanja</option>
+                                <option value="health">💪 Kesehatan</option>
+                                <option value="learning">📚 Belajar</option>
+                            </select>
+                        </div>
+
+                        <div class="option-group">
+                            <label for="dueDateInput">Deadline:</label>
+                            <input 
+                                type="date" 
+                                id="dueDateInput" 
+                                class="date-input"
+                            >
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Search Bar -->
+                <div class="search-bar">
+                    <input 
+                        type="text" 
+                        id="searchInput" 
+                        placeholder="🔍 Cari tugas..."
+                        class="search-input"
+                    >
+                    <button id="clearSearchBtn" class="btn-small">Clear</button>
+                </div>
+
+                <!-- Loading State -->
+                <div id="loading" class="loading" style="display: none;">
+                    <div class="spinner"></div>
+                    <p>Memuat...</p>
+                </div>
+
+                <!-- Todo List -->
+                <div class="todo-container">
+                    <ul id="todoList" class="todo-list">
+                        <!-- Todo items akan ditambahkan di sini -->
+                    </ul>
+
+                    <!-- Empty State -->
+                    <div id="emptyState" class="empty-state">
+                        <div class="empty-state-content">
+                            <p class="empty-icon">📭</p>
+                            <h3>Tidak ada tugas</h3>
+                            <p>Mulai dengan menambahkan tugas baru!</p>
+                        </div>
+                    </div>
+
+                    <!-- No Results State -->
+                    <div id="noResults" class="empty-state" style="display: none;">
+                        <div class="empty-state-content">
+                            <p class="empty-icon">🔍</p>
+                            <h3>Tidak ada hasil</h3>
+                            <p>Coba ubah filter atau kata kunci pencarian</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="progress-section">
+                    <div class="progress-header">
+                        <span>Progress</span>
+                        <span id="progressPercent">0%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div id="progressFill" class="progress-fill"></div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Edit Modal -->
+        <div id="editModal" class="modal" style="display: none;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Edit Tugas</h2>
+                    <button class="btn-close" id="closeModalBtn">✕</button>
+                </div>
+
+                <div class="modal-body">
+                    <input 
+                        type="text" 
+                        id="editTitleInput" 
+                        placeholder="Judul tugas"
+                        class="modal-input"
+                    >
+
+                    <div class="modal-row">
+                        <select id="editPrioritySelect" class="modal-select">
+                            <option value="high">🔴 Tinggi</option>
+                            <option value="medium">🟡 Sedang</option>
+                            <option value="low">🟢 Rendah</option>
+                        </select>
+
+                        <select id="editCategorySelect" class="modal-select">
+                            <option value="work">💼 Kerja</option>
+                            <option value="personal">👤 Pribadi</option>
+                            <option value="shopping">🛒 Belanja</option>
+                            <option value="health">💪 Kesehatan</option>
+                            <option value="learning">📚 Belajar</option>
+                        </select>
+                    </div>
+
+                    <input 
+                        type="date" 
+                        id="editDueDateInput" 
+                        class="modal-input"
+                    >
+
+                    <textarea 
+                        id="editDescriptionInput" 
+                        placeholder="Deskripsi (opsional)"
+                        class="modal-textarea"
+                        rows="4"
+                    ></textarea>
+                </div>
+
+                <div class="modal-footer">
+                    <button id="cancelEditBtn" class="btn btn-secondary">Batal</button>
+                    <button id="saveEditBtn" class="btn btn-primary">Simpan</button>
+                </div>
+            </div>
         </div>
 
-        <!-- Status loading -->
-        <div id="loading" class="loading" style="display: none;">
-            Loading...
-        </div>
-
-        <!-- Daftar todo -->
-        <ul id="todoList" class="todo-list">
-            <!-- Todo items akan ditambahkan di sini oleh JavaScript -->
-        </ul>
-
-        <!-- Status jika tidak ada todo -->
-        <div id="emptyState" class="empty-state">
-            Tidak ada todo. Tambah satu sekarang! 🎯
+        <!-- Keyboard Shortcuts Help -->
+        <div id="helpModal" class="modal" style="display: none;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Keyboard Shortcuts</h2>
+                    <button class="btn-close" id="closeHelpBtn">✕</button>
+                </div>
+                <div class="modal-body">
+                    <div class="shortcuts-list">
+                        <div class="shortcut-item">
+                            <kbd>Ctrl + K</kbd> <span>Fokus input</span>
+                        </div>
+                        <div class="shortcut-item">
+                            <kbd>Enter</kbd> <span>Tambah tugas</span>
+                        </div>
+                        <div class="shortcut-item">
+                            <kbd>Ctrl + /</kbd> <span>Buka bantuan</span>
+                        </div>
+                        <div class="shortcut-item">
+                            <kbd>Delete</kbd> <span>Hapus tugas (saat dipilih)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 
-    <!-- Library Supabase dari CDN -->
+    <!-- Library Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <!-- Script aplikasi kita -->
+    <!-- Script aplikasi -->
     <script src="app.js"></script>
 </body>
 </html>
